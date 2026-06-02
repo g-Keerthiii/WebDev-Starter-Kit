@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Dev Study Guide — Frontend, Backend, CRUD & APIs</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --surface3: #22222f;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e8e8f0;
+    --muted: #888899;
+    --faint: #444455;
+
+    --teal:   #00d4aa;
+    --teal2:  #00a888;
+    --purple: #a78bfa;
+    --purple2:#7c5cf6;
+    --amber:  #fbbf24;
+    --amber2: #d97706;
+    --coral:  #f87171;
+    --coral2: #ef4444;
+    --blue:   #60a5fa;
+    --green:  #4ade80;
+
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.75;
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  .nav-brand {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--teal);
+    white-space: nowrap;
+    padding: 14px 0;
+    margin-right: 2rem;
+    letter-spacing: -0.02em;
+  }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 400;
+    padding: 14px 12px;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  nav a:hover { color: var(--text); border-bottom-color: var(--border2); }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 80px 2rem 60px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--teal);
+    background: rgba(0,212,170,0.1);
+    border: 1px solid rgba(0,212,170,0.25);
+    border-radius: 4px;
+    padding: 3px 10px;
+    letter-spacing: 0.08em;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: var(--font-head);
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 18px;
+    color: #fff;
+  }
+  .hero h1 span { color: var(--teal); }
+  .hero p {
+    font-size: 17px;
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 600px;
+    line-height: 1.7;
+  }
+
+  /* ── TOC ── */
+  .toc {
+    max-width: 860px;
+    margin: 0 auto 60px;
+    padding: 0 2rem;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+  }
+  .toc-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-decoration: none;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .toc-item:hover { background: var(--surface2); border-color: var(--border2); transform: translateY(-1px); }
+  .toc-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 22px;
+  }
+
+  /* ── SECTION ── */
+  section {
+    max-width: 860px;
+    margin: 0 auto 80px;
+    padding: 0 2rem;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 3px 8px;
+    white-space: nowrap;
+  }
+  .section-header h2 {
+    font-family: var(--font-head);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+  .section-badge {
+    margin-left: auto;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    padding: 3px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .badge-beginner  { background: rgba(74,222,128,0.12); color: var(--green); border: 1px solid rgba(74,222,128,0.2); }
+  .badge-core      { background: rgba(96,165,250,0.12); color: var(--blue); border: 1px solid rgba(96,165,250,0.2); }
+  .badge-backend   { background: rgba(167,139,250,0.12); color: var(--purple); border: 1px solid rgba(167,139,250,0.2); }
+  .badge-database  { background: rgba(251,191,36,0.12); color: var(--amber); border: 1px solid rgba(251,191,36,0.2); }
+  .badge-advanced  { background: rgba(248,113,113,0.12); color: var(--coral); border: 1px solid rgba(248,113,113,0.2); }
+
+  p { margin-bottom: 14px; color: var(--muted); }
+  p strong { color: var(--text); font-weight: 500; }
+
+  h3 {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin: 32px 0 12px;
+    letter-spacing: -0.01em;
+  }
+  h4 {
+    font-family: var(--font-head);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 24px 0 10px;
+  }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 20px 0;
+    border-left: 3px solid;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .callout-tip    { background: rgba(0,212,170,0.07);  border-color: var(--teal);   color: #9de8d6; }
+  .callout-note   { background: rgba(96,165,250,0.07); border-color: var(--blue);   color: #9dc8f8; }
+  .callout-warn   { background: rgba(251,191,36,0.07); border-color: var(--amber);  color: #f8d97c; }
+  .callout strong { color: #fff; font-weight: 500; }
+
+  /* ── CODE BLOCKS ── */
+  .code-block {
+    background: #0d0d14;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 16px 0 24px;
+    overflow: hidden;
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .code-lang {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .code-label {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  pre {
+    padding: 20px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.7;
+    tab-size: 2;
+  }
+  code { font-family: var(--font-mono); }
+
+  /* syntax coloring */
+  .kw   { color: #c792ea; }   /* keyword */
+  .fn   { color: #82aaff; }   /* function/method */
+  .str  { color: #c3e88d; }   /* string */
+  .num  { color: #f78c6c; }   /* number */
+  .cmt  { color: #546e7a; font-style: italic; }  /* comment */
+  .tag  { color: #f07178; }   /* html tag */
+  .attr { color: #ffcb6b; }   /* html attribute */
+  .val  { color: #c3e88d; }   /* attribute value */
+  .sel  { color: #82aaff; }   /* css selector */
+  .prop { color: #80cbc4; }   /* css property */
+  .route{ color: var(--teal); } /* api route */
+
+  /* ── TABLES ── */
+  .table-wrap { overflow-x: auto; margin: 16px 0 24px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border2);
+  }
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    vertical-align: top;
+  }
+  td:first-child { color: var(--text); font-weight: 500; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ── CRUD BADGES ── */
+  .crud { display: inline-block; font-family: var(--font-mono); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px; margin-right: 6px; letter-spacing: 0.05em; }
+  .c-badge { background: rgba(74,222,128,0.15);  color: #4ade80; }
+  .r-badge { background: rgba(96,165,250,0.15);  color: #60a5fa; }
+  .u-badge { background: rgba(251,191,36,0.15);  color: #fbbf24; }
+  .d-badge { background: rgba(248,113,113,0.15); color: #f87171; }
+
+  /* ── HTTP METHOD BADGES ── */
+  .method { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-right: 8px; }
+  .get    { background: rgba(74,222,128,0.15);  color: #4ade80; }
+  .post   { background: rgba(96,165,250,0.15);  color: #60a5fa; }
+  .put    { background: rgba(251,191,36,0.15);  color: #fbbf24; }
+  .delete { background: rgba(248,113,113,0.15); color: #f87171; }
+  .patch  { background: rgba(167,139,250,0.15); color: #a78bfa; }
+
+  /* ── CONCEPT CARDS ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 16px 0 24px;
+  }
+  .concept-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .concept-card .icon { font-size: 22px; margin-bottom: 10px; }
+  .concept-card .title { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .concept-card .desc  { font-size: 12px; color: var(--muted); line-height: 1.55; }
+
+  /* ── FLOW ── */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 20px 0 28px;
+  }
+  .flow-step {
+    display: flex;
+    gap: 16px;
+    position: relative;
+  }
+  .flow-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 42px;
+    bottom: -12px;
+    width: 1px;
+    background: var(--border2);
+  }
+  .flow-num {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--teal);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .flow-body { padding-bottom: 22px; }
+  .flow-body strong { color: var(--text); font-weight: 500; display: block; margin-bottom: 3px; }
+  .flow-body span { font-size: 13px; color: var(--muted); }
+
+  /* ── INLINE CODE ── */
+  .ic {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: var(--teal);
+  }
+
+  /* ── ROUTE TABLE ── */
+  .route-row { display: flex; align-items: flex-start; gap: 12px; padding: 11px 14px; border-bottom: 1px solid var(--border); }
+  .route-row:last-child { border-bottom: none; }
+  .route-table { background: #0d0d14; border: 1px solid var(--border); border-radius: 10px; margin: 16px 0 24px; overflow: hidden; }
+  .route-table-header { padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: 0.06em; display: flex; gap: 12px; text-transform: uppercase; }
+  .route-path { font-family: var(--font-mono); font-size: 12px; color: var(--text); min-width: 180px; }
+  .route-desc { font-size: 13px; color: var(--muted); }
+
+  /* ── CHEATSHEET GRID ── */
+  .cheat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin: 16px 0 24px;
+  }
+  .cheat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .cheat-card-header {
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .cheat-card pre { padding: 14px; font-size: 12px; }
+
+  /* ── FOOTER ── */
+  footer {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 2rem 60px;
+    border-top: 1px solid var(--border);
+    color: var(--faint);
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  footer span { font-family: var(--font-mono); }
+
+  /* divider */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 32px; }
+    .section-header h2 { font-size: 20px; }
+    .section-badge { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─────────────────── NAV ─────────────────── -->
+<nav>
+  <div class="nav-brand">WebDev Guide</div>
+  <a href="#section-html">HTML</a>
+  <a href="#section-css">CSS</a>
+  <a href="#section-js">JavaScript</a>
+  <a href="#section-backend">Backend</a>
+  <a href="#section-crud">CRUD</a>
+  <a href="#section-api">APIs</a>
+  <a href="#section-database">Database</a>
+  <a href="#section-fullstack">Full Stack</a>
+  <a href="#section-cheatsheet">Cheat Sheet</a>
+</nav>
+
+<!-- ─────────────────── HERO ─────────────────── -->
+<div class="hero">
+  <div class="hero-tag">COMPLETE BEGINNER GUIDE</div>
+  <h1>Frontend, Backend,<br>CRUD <span>&amp; APIs</span></h1>
+  <p>A full study guide with real code — written for someone who has zero experience. Every concept is explained with plain English first, then code. Read it top to bottom, or jump to any section.</p>
+</div>
+
+<!-- ─────────────────── TOC ─────────────────── -->
+<div class="toc">
+  <div class="toc-grid">
+    <a class="toc-item" href="#section-html"><span class="toc-num">01</span>HTML — Structure</a>
+    <a class="toc-item" href="#section-css"><span class="toc-num">02</span>CSS — Styling</a>
+    <a class="toc-item" href="#section-js"><span class="toc-num">03</span>JavaScript — Logic</a>
+    <a class="toc-item" href="#section-backend"><span class="toc-num">04</span>Backend &amp; Servers</a>
+    <a class="toc-item" href="#section-crud"><span class="toc-num">05</span>CRUD Operations</a>
+    <a class="toc-item" href="#section-api"><span class="toc-num">06</span>APIs &amp; HTTP</a>
+    <a class="toc-item" href="#section-database"><span class="toc-num">07</span>Databases &amp; SQL</a>
+    <a class="toc-item" href="#section-fullstack"><span class="toc-num">08</span>Full-Stack Project</a>
+    <a class="toc-item" href="#section-cheatsheet"><span class="toc-num">09</span>Quick Cheat Sheet</a>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 1 — HTML
+══════════════════════════════════════════════ -->
+<section id="section-html">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <h2>HTML — The Structure</h2>
+    <span class="section-badge badge-beginner">Beginner</span>
+  </div>
+
+  <p>HTML (HyperText Markup Language) is the skeleton of every webpage. It defines <strong>what exists</strong> on a page — headings, paragraphs, buttons, images, forms. Think of it like a Word document, but written in code.</p>
+  <p>HTML uses <strong>tags</strong> — words wrapped in angle brackets like <code>&lt;h1&gt;</code>. Most tags come in pairs: an opening tag and a closing tag.</p>
+
+  <div class="callout callout-tip">
+    <strong>Real-world analogy:</strong> If a webpage were a house, HTML is the architect's blueprint — it defines the rooms, doors, and walls. It has no colour or decoration yet.
+  </div>
+
+  <h3>Basic Page Template</h3>
+  <p>Every HTML file starts with this structure. You will always need this boilerplate:</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-lang">HTML</span>
+      <span class="code-label">index.html — save this and open in a browser</span>
+    </div>
+    <pre><span class="cmt">&lt;!-- This tells the browser it's an HTML5 document --&gt;</span>
+<span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="val">"en"</span><span class="tag">&gt;</span>
+
+<span class="tag">&lt;head&gt;</span>
+  <span class="cmt">&lt;!-- Meta info — the browser reads this, users don't see it --&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">charset</span>=<span class="val">"UTF-8"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="val">"viewport"</span> <span class="attr">content</span>=<span class="val">"width=device-width, initial-scale=1.0"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;title&gt;</span>My First Page<span class="tag">&lt;/title&gt;</span>
+  <span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"style.css"</span><span class="tag">&gt;</span>  <span class="cmt">&lt;!-- Links CSS file --&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+
+<span class="tag">&lt;body&gt;</span>
+  <span class="cmt">&lt;!-- Everything USERS SEE goes inside the body --&gt;</span>
+  <span class="tag">&lt;h1&gt;</span>Hello, World!<span class="tag">&lt;/h1&gt;</span>
+  <span class="tag">&lt;p&gt;</span>This is my first webpage.<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;/body&gt;</span>
+
+<span class="tag">&lt;/html&gt;</span></pre>
+  </div>
+
+  <h3>The Essential Tags — Know These Cold</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tag</th><th>What it does</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><code class="ic">&lt;h1&gt; … &lt;h6&gt;</code></td><td>Headings. h1 is biggest, h6 smallest.</td><td>Page title, section title</td></tr>
+        <tr><td><code class="ic">&lt;p&gt;</code></td><td>A paragraph of text</td><td>Any body text</td></tr>
+        <tr><td><code class="ic">&lt;a href=""&gt;</code></td><td>A clickable link</td><td>Navigation, buttons</td></tr>
+        <tr><td><code class="ic">&lt;img src="" alt=""&gt;</code></td><td>An image</td><td>Photos, icons, logos</td></tr>
+        <tr><td><code class="ic">&lt;button&gt;</code></td><td>A clickable button</td><td>Submit, actions</td></tr>
+        <tr><td><code class="ic">&lt;input&gt;</code></td><td>A text box the user can type in</td><td>Forms, search</td></tr>
+        <tr><td><code class="ic">&lt;div&gt;</code></td><td>A generic container (no visual meaning)</td><td>Grouping elements</td></tr>
+        <tr><td><code class="ic">&lt;ul&gt; / &lt;li&gt;</code></td><td>Unordered list / list item</td><td>Bullet point lists</td></tr>
+        <tr><td><code class="ic">&lt;form&gt;</code></td><td>A form for collecting user input</td><td>Login, sign-up, search</td></tr>
+        <tr><td><code class="ic">&lt;span&gt;</code></td><td>Inline container (for styling part of text)</td><td>Highlight one word</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>A Full Example — Notes App HTML</h3>
+  <p>This is what the HTML of a simple notes app might look like. Notice how it only defines the structure — no colours, no logic yet.</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-lang">HTML</span>
+      <span class="code-label">notes-app/index.html</span>
+    </div>
+    <pre><span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="val">"en"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;head&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">charset</span>=<span class="val">"UTF-8"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;title&gt;</span>My Notes App<span class="tag">&lt;/title&gt;</span>
+  <span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"style.css"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+<span class="tag">&lt;body&gt;</span>
+
+  <span class="cmt">&lt;!-- The main container for our app --&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"app"</span><span class="tag">&gt;</span>
+
+    <span class="tag">&lt;h1&gt;</span>My Notes<span class="tag">&lt;/h1&gt;</span>
+
+    <span class="cmt">&lt;!-- Input area for adding new notes --&gt;</span>
+    <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"add-note-section"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;input</span>
+        <span class="attr">type</span>=<span class="val">"text"</span>
+        <span class="attr">id</span>=<span class="val">"note-input"</span>
+        <span class="attr">placeholder</span>=<span class="val">"Write a note..."</span>
+      <span class="tag">&gt;</span>
+      <span class="tag">&lt;button</span> <span class="attr">id</span>=<span class="val">"add-btn"</span><span class="tag">&gt;</span>Add Note<span class="tag">&lt;/button&gt;</span>
+    <span class="tag">&lt;/div&gt;</span>
+
+    <span class="cmt">&lt;!-- Notes will appear in this list --&gt;</span>
+    <span class="tag">&lt;ul</span> <span class="attr">id</span>=<span class="val">"notes-list"</span><span class="tag">&gt;</span>
+      <span class="cmt">&lt;!-- JavaScript will add &lt;li&gt; items here dynamically --&gt;</span>
+    <span class="tag">&lt;/ul&gt;</span>
+
+  <span class="tag">&lt;/div&gt;</span>
+
+  <span class="cmt">&lt;!-- Script goes at bottom so HTML loads first --&gt;</span>
+  <span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="val">"app.js"</span><span class="tag">&gt;&lt;/script&gt;</span>
+<span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></pre>
+  </div>
+
+  <div class="callout callout-note">
+    <strong>Key takeaway:</strong> HTML has no colour or interactivity. It's just structure. <code>class="..."</code> and <code>id="..."</code> are labels you add so CSS and JavaScript can find specific elements.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 2 — CSS
+══════════════════════════════════════════════ -->
+<section id="section-css">
+  <div class="section-header">
+    <div class="section-num">02</div>
+    <h2>CSS — The Styling</h2>
+    <span class="section-badge badge-beginner">Beginner</span>
+  </div>
+
+  <p>CSS (Cascading Style Sheets) is what makes a webpage look good. It controls colours, fonts, spacing, layout, and animations. CSS works by <strong>selecting</strong> HTML elements and applying <strong>rules</strong> to them.</p>
+
+  <div class="callout callout-tip">
+    <strong>Real-world analogy:</strong> If HTML is the blueprint of a house, CSS is the interior design — paint colours, furniture placement, lighting, décor.
+  </div>
+
+  <h3>CSS Syntax — How It Works</h3>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-lang">CSS</span>
+      <span class="code-label">Reading a CSS rule</span>
+    </div>
+    <pre><span class="cmt">/* selector { property: value; } */</span>
+
+<span class="sel">h1</span> {               <span class="cmt">/* Target all &lt;h1&gt; elements */</span>
+  <span class="prop">color</span>: <span class="str">navy</span>;       <span class="cmt">/* Make text navy blue */</span>
+  <span class="prop">font-size</span>: <span class="num">32px</span>;   <span class="cmt">/* Set text size */</span>
+  <span class="prop">margin-bottom</span>: <span class="num">20px</span>;
+}
+
+<span class="sel">p</span> {
+  <span class="prop">color</span>: <span class="str">#555</span>;       <span class="cmt">/* Hex colour code */</span>
+  <span class="prop">line-height</span>: <span class="num">1.6</span>;  <span class="cmt">/* Space between lines */</span>
+}
+
+<span class="cmt">/* Target by CLASS (dot prefix) */</span>
+<span class="sel">.add-note-section</span> {
+  <span class="prop">display</span>: <span class="str">flex</span>;     <span class="cmt">/* Side-by-side layout */</span>
+  <span class="prop">gap</span>: <span class="num">10px</span>;
+  <span class="prop">margin-bottom</span>: <span class="num">20px</span>;
+}
+
+<span class="cmt">/* Target by ID (hash prefix) */</span>
+<span class="sel">#add-btn</span> {
+  <span class="prop">background</span>: <span class="str">#4f46e5</span>;
+  <span class="prop">color</span>: <span class="str">white</span>;
+  <span class="prop">border</span>: <span class="str">none</span>;
+  <span class="prop">padding</span>: <span class="num">10px 20px</span>;
+  <span class="prop">border-radius</span>: <span class="num">6px</span>;
+  <span class="prop">cursor</span>: <span class="str">pointer</span>;    <span class="cmt">/* Shows hand cursor on hover */</span>
+}</pre>
+  </div>
+
+  <h3>The Box Model — Most Important CSS Concept</h3>
+  <p>Every HTML element is a box. That box has four layers, from inside to outside:</p>
+
+  <div class="card-grid">
+    <div class="concept-card">
+      <div class="icon">📦</div>
+      <div class="title">Content</div>
+      <div class="desc">The actual text or image inside the element</div>
+    </div>
+    <div class="concept-card">
+      <div class="icon">🟦</div>
+      <div class="title">Padding</div>
+      <div class="desc">Space between content and the border. Inside the element.</div>
+    </div>
+    <div class="concept-card">
+      <div class="icon">⬛</div>
+      <div class="title">Border</div>
+      <div class="desc">The outline around the element. Can be coloured, dashed, etc.</div>
+    </div>
+    <div class="concept-card">
+      <div class="icon">🌫</div>
+      <div class="title">Margin</div>
+      <div class="desc">Space outside the border, between this element and others.</div>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-lang">CSS</span>
+      <span class="code-label">Box model in practice</span>
+    </div>
+    <pre><span class="sel">.card</span> {
+  <span class="prop">width</span>: <span class="num">300px</span>;
+  <span class="prop">padding</span>: <span class="num">20px</span>;          <span class="cmt">/* 20px inside on all sides */</span>
+  <span class="prop">border</span>: <span class="num">1px</span> <span class="str">solid #ddd</span>; <span class="cmt">/* thin grey border */</span>
+  <span class="prop">margin</span>: <span class="num">10px</span>;           <span class="cmt">/* 10px space outside on all sides */</span>
+  <span class="prop">border-radius</span>: <span class="num">8px</span>;    <span class="cmt">/* rounded corners */</span>
+  <span class="prop">box-shadow</span>: <span class="num">0 2px 8px</span> <span class="str">rgba(0,0,0,0.1)</span>; <span class="cmt">/* subtle shadow */</span>
+}</pre>
+  </div>
+
+  <h3>Full Notes App CSS</h3>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-lang">CSS</span>
+      <span class="code-label">notes-app/style.css</span>
+    </div>
+    <pre><span class="cmt">/* Reset defaults — browsers add unwanted spacing */</span>
+<span class="sel">* </span>{
+  <span class="prop">box-sizing</span>: <span class="str">border-box</span>;
+  <span class="prop">margin</span>: <span class="num">0</span>;
+  <span class="prop">padding</span>: <span class="num">0</span>;
+}
+
+<span class="sel">body</span> {
+  <span class="prop">font-family</span>: <span class="str">sans-serif</span>;
+  <span class="prop">background</span>: <span class="str">#f5f5f5</span>;
+  <span class="prop">padding</span>: <span class="num">40px 20px</span>;
+}
+
+<span class="sel">.app</span> {
+  <span class="prop">max-width</span>: <span class="num">500px</span>;
+  <span class="prop">margin</span>: <span class="num">0 auto</span>;          <span class="cmt">/* centers the app horizontally */</span>
+  <span class="prop">background</span>: <span class="str">white</span>;
+  <span class="prop">border-radius</span>: <span class="num">12px</span>;
+  <span class="prop">padding</span>: <span class="num">30px</span>;
+  <span class="prop">box-shadow</span>: <span class="num">0 4px 20px</span> <span class="str">rgba(0,0,0,0.08)</span>;
+}
+
+<span class="sel">h1</span> {
+  <span class="prop">font-size</span>: <span class="num">24px</span>;
+  <span class="prop">margin-bottom</span>: <span class="num">20px</span>;
+  <span class="prop">color</span>: <span class="str">#1a1a2e</span>;
+}
+
+<span class="sel">.add-note-section</span> {
+  <span class="prop">display</span>: <span class="str">flex</span>;
+  <span class="prop">gap</span>: <span class="num">8px</span>;
+  <span class="prop">margin-bottom</span>: <span class="num">24px</span>;
+}
+
+<span class="sel">#note-input</span> {
+  <span class="prop">flex</span>: <span class="num">1</span>;                  <span class="cmt">/* takes up remaining space */</span>
+  <span class="prop">padding</span>: <span class="num">10px 14px</span>;
+  <span class="prop">border</span>: <span class="num">1px</span> <span class="str">solid #ddd</span>;
+  <span class="prop">border-radius</span>: <span class="num">8px</span>;
+  <span class="prop">font-size</span>: <span class="num">14px</span>;
+}
+
+<span class="sel">#note-input:focus</span> {        <span class="cmt">/* Style when the user clicks in */</span>
+  <span class="prop">outline</span>: <span class="str">none</span>;
+  <span class="prop">border-color</span>: <span class="str">#4f46e5</span>;
+  <span class="prop">box-shadow</span>: <span class="num">0 0 0 3px</span> <span class="str">rgba(79,70,229,0.15)</span>;
+}
+
+<span class="sel">#add-btn</span> {
+  <span class="prop">background</span>: <span class="str">#4f46e5</span>;
+  <span class="prop">color</span>: <span class="str">white</span>;
+  <span class="prop">border</span>: <span class="str">none</span>;
+  <span class="prop">padding</span>: <span class="num">10px 18px</span>;
+  <span class="prop">border-radius</span>: <span class="num">8px</span>;
+  <span class="prop">cursor</span>: <span class="str">pointer</span>;
+  <span class="prop">font-size</span>: <span class="num">14px</span>;
+  <span class="prop">transition</span>: <span class="str">background 0.2s</span>;
+}
+
+<span class="sel">#add-btn:hover</span> {           <span class="cmt">/* Darker on hover */</span>
+  <span class="prop">background</span>: <span class="str">#3730a3</span>;
+}
+
+<span class="sel">#notes-list</span> {
+  <span class="prop">list-style</span>: <span class="str">none</span>;         <span class="cmt">/* Remove default bullets */</span>
+}
+
+<span class="sel">.note-item</span> {
+  <span class="prop">display</span>: <span class="str">flex</span>;
+  <span class="prop">justify-content</span>: <span class="str">space-between</span>;
+  <span class="prop">align-items</span>: <span class="str">center</span>;
+  <span class="prop">padding</span>: <span class="num">12px 14px</span>;
+  <span class="prop">background</span>: <span class="str">#f8f8ff</span>;
+  <span class="prop">border-radius</span>: <span class="num">8px</span>;
+  <span class="prop">margin-bottom</span>: <span class="num">8px</span>;
+  <span class="prop">border</span>: <span class="num">1px</span> <span class="str">solid #eee</span>;
+}
+
+<span class="sel">.delete-btn</span> {
+  <span class="prop">background</span>: <span class="str">transparent</span>;
+  <span class="prop">border</span>: <span class="str">none</span>;
+  <span class="prop">color</span>: <span class="str">#ef4444</span>;
+  <span class="prop">cursor</span>: <span class="str">pointer</span>;
+  <span class="prop">font-size</span>: <span class="num">18px</span>;
+}</pre>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 3 — JAVASCRIPT
+══════════════════════════════════════════════ -->
+<section id="section-js">
+  <div class="section-header">
+    <div class="section-num">03</div>
+    <h2>JavaScript — The Logic</h2>
+    <span class="section-badge badge-core">Core</span>
+  </div>
+
+  <p>JavaScript makes your webpage <strong>do things</strong>. It's the only programming language that runs inside a browser. It can react to button clicks, add or remove HTML elements, validate forms, fetch data from servers, and much more.</p>
+
+  <div class="callout callout-tip">
+    <strong>Real-world analogy:</strong> If HTML is the house and CSS is the décor, JavaScript is the electricity — it makes the lights switch on and off, the doors open, the alarm ring.
+  </div>
+
+  <h3>The Four Core Concepts</h3>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">JavaScript</span><span class="code-label">Variables — storing data</span></div>
+    <pre><span class="cmt">// let = can change later, const = never changes</span>
+<span class="kw">let</span> userName = <span class="str">"Ravi"</span>;     <span class="cmt">// a string (text)</span>
+<span class="kw">let</span> age = <span class="num">25</span>;             <span class="cmt">// a number</span>
+<span class="kw">let</span> isLoggedIn = <span class="kw">true</span>;   <span class="cmt">// a boolean (true/false)</span>
+<span class="kw">const</span> maxNotes = <span class="num">100</span>;    <span class="cmt">// const — this will never change</span>
+
+<span class="cmt">// Arrays — a list of things</span>
+<span class="kw">let</span> notes = [<span class="str">"Buy milk"</span>, <span class="str">"Call mum"</span>, <span class="str">"Learn JS"</span>];
+
+<span class="cmt">// Objects — a thing with properties</span>
+<span class="kw">let</span> user = {
+  name: <span class="str">"Ravi"</span>,
+  age: <span class="num">25</span>,
+  email: <span class="str">"ravi@example.com"</span>
+};</pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">JavaScript</span><span class="code-label">Functions — reusable blocks of code</span></div>
+    <pre><span class="cmt">// Define a function once, call it many times</span>
+<span class="kw">function</span> <span class="fn">greet</span>(name) {
+  <span class="kw">return</span> <span class="str">"Hello, "</span> + name + <span class="str">"!"</span>;
+}
+
+<span class="fn">greet</span>(<span class="str">"Ravi"</span>);   <span class="cmt">// → "Hello, Ravi!"</span>
+<span class="fn">greet</span>(<span class="str">"Priya"</span>);  <span class="cmt">// → "Hello, Priya!"</span>
+
+<span class="cmt">// Arrow function (modern shorthand — same thing)</span>
+<span class="kw">const</span> <span class="fn">greet</span> = (name) => <span class="str">"Hello, "</span> + name + <span class="str">"!"</span>;</pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">JavaScript</span><span class="code-label">DOM Manipulation — changing the page</span></div>
+    <pre><span class="cmt">// DOM = Document Object Model
+// It's JavaScript's view of your HTML page</span>
+
+<span class="cmt">// Find an element by its ID</span>
+<span class="kw">const</span> btn = document.<span class="fn">getElementById</span>(<span class="str">"add-btn"</span>);
+<span class="kw">const</span> input = document.<span class="fn">getElementById</span>(<span class="str">"note-input"</span>);
+<span class="kw">const</span> list = document.<span class="fn">getElementById</span>(<span class="str">"notes-list"</span>);
+
+<span class="cmt">// Read a value the user typed</span>
+<span class="kw">let</span> noteText = input.value;  <span class="cmt">// → "Whatever they typed"</span>
+
+<span class="cmt">// Create a new HTML element with JavaScript</span>
+<span class="kw">const</span> newItem = document.<span class="fn">createElement</span>(<span class="str">"li"</span>);
+newItem.textContent = noteText;
+newItem.className = <span class="str">"note-item"</span>;
+
+<span class="cmt">// Add it to the list on the page</span>
+list.<span class="fn">appendChild</span>(newItem);
+
+<span class="cmt">// Remove it</span>
+list.<span class="fn">removeChild</span>(newItem);</pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">JavaScript</span><span class="code-label">Events — reacting to user actions</span></div>
+    <pre><span class="cmt">// Listen for a button click</span>
+btn.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, <span class="kw">function</span>() {
+  <span class="fn">alert</span>(<span class="str">"Button was clicked!"</span>);
+});
+
+<span class="cmt">// More common: arrow function style</span>
+btn.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, () => {
+  <span class="kw">const</span> text = input.value;
+  <span class="kw">if</span> (text === <span class="str">""</span>) <span class="kw">return</span>;  <span class="cmt">// stop if empty</span>
+  <span class="fn">addNote</span>(text);
+  input.value = <span class="str">""</span>;           <span class="cmt">// clear the input</span>
+});
+
+<span class="cmt">// Other events you'll use:</span>
+input.<span class="fn">addEventListener</span>(<span class="str">"keypress"</span>, (e) => {
+  <span class="kw">if</span> (e.key === <span class="str">"Enter"</span>) <span class="fn">addNote</span>(input.value);
+});</pre>
+  </div>
+
+  <h3>Full Notes App JavaScript</h3>
+  <p>This connects to the HTML from Section 1. Together they form a working notes app that runs entirely in the browser.</p>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">JavaScript</span><span class="code-label">notes-app/app.js — complete working code</span></div>
+    <pre><span class="cmt">// ── Our data store (just an array for now) ──</span>
+<span class="kw">let</span> notes = [];
+<span class="kw">let</span> nextId = <span class="num">1</span>;
+
+<span class="cmt">// ── Get references to HTML elements ──</span>
+<span class="kw">const</span> noteInput = document.<span class="fn">getElementById</span>(<span class="str">"note-input"</span>);
+<span class="kw">const</span> addBtn    = document.<span class="fn">getElementById</span>(<span class="str">"add-btn"</span>);
+<span class="kw">const</span> notesList = document.<span class="fn">getElementById</span>(<span class="str">"notes-list"</span>);
+
+<span class="cmt">// ── CREATE — add a new note ──</span>
+<span class="kw">function</span> <span class="fn">addNote</span>(text) {
+  <span class="kw">const</span> note = { id: nextId++, text: text };
+  notes.<span class="fn">push</span>(note);   <span class="cmt">// add to our array</span>
+  <span class="fn">renderNotes</span>();      <span class="cmt">// refresh the display</span>
+}
+
+<span class="cmt">// ── DELETE — remove a note by id ──</span>
+<span class="kw">function</span> <span class="fn">deleteNote</span>(id) {
+  <span class="cmt">// filter() keeps items that DON'T match the id</span>
+  notes = notes.<span class="fn">filter</span>(note => note.id !== id);
+  <span class="fn">renderNotes</span>();
+}
+
+<span class="cmt">// ── READ — rebuild the list on screen ──</span>
+<span class="kw">function</span> <span class="fn">renderNotes</span>() {
+  notesList.innerHTML = <span class="str">""</span>;  <span class="cmt">// clear the list first</span>
+
+  <span class="kw">if</span> (notes.length === <span class="num">0</span>) {
+    notesList.innerHTML = <span class="str">"&lt;p&gt;No notes yet!&lt;/p&gt;"</span>;
+    <span class="kw">return</span>;
+  }
+
+  notes.<span class="fn">forEach</span>(note => {
+    <span class="kw">const</span> li  = document.<span class="fn">createElement</span>(<span class="str">"li"</span>);
+    li.className = <span class="str">"note-item"</span>;
+
+    <span class="cmt">// innerHTML lets us write HTML as a string</span>
+    li.innerHTML = <span class="str">`
+      &lt;span&gt;${note.text}&lt;/span&gt;
+      &lt;button class="delete-btn" data-id="${note.id}"&gt;×&lt;/button&gt;
+    `</span>;
+
+    notesList.<span class="fn">appendChild</span>(li);
+  });
+}
+
+<span class="cmt">// ── Event Listeners ──</span>
+addBtn.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, () => {
+  <span class="kw">const</span> text = noteInput.value.<span class="fn">trim</span>();
+  <span class="kw">if</span> (!text) <span class="kw">return</span>;         <span class="cmt">// do nothing if empty</span>
+  <span class="fn">addNote</span>(text);
+  noteInput.value = <span class="str">""</span>;
+});
+
+<span class="cmt">// Listen for delete clicks on the list (event delegation)</span>
+notesList.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, (e) => {
+  <span class="kw">if</span> (e.target.className === <span class="str">"delete-btn"</span>) {
+    <span class="kw">const</span> id = <span class="fn">parseInt</span>(e.target.dataset.id);
+    <span class="fn">deleteNote</span>(id);
+  }
+});
+
+<span class="cmt">// Allow pressing Enter to add a note</span>
+noteInput.<span class="fn">addEventListener</span>(<span class="str">"keypress"</span>, (e) => {
+  <span class="kw">if</span> (e.key === <span class="str">"Enter"</span>) addBtn.<span class="fn">click</span>();
+});</pre>
+  </div>
+
+  <div class="callout callout-warn">
+    <strong>Notice:</strong> This app stores notes in memory only. Refresh the page and they're gone! That's why we need a backend + database — to save data permanently.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 4 — BACKEND
+══════════════════════════════════════════════ -->
+<section id="section-backend">
+  <div class="section-header">
+    <div class="section-num">04</div>
+    <h2>Backend &amp; Servers</h2>
+    <span class="section-badge badge-backend">Backend</span>
+  </div>
+
+  <p>The backend is code that runs on a <strong>server</strong> — a computer that stays on 24/7 and responds to requests from browsers. Users never see this code. It handles business logic, talks to the database, and sends data back to the frontend.</p>
+
+  <div class="callout callout-tip">
+    <strong>Real-world analogy:</strong> When you order food at a restaurant, the waiter (API) takes your request to the kitchen (backend), the chefs (server code) prepare it, then send it back to you. You never enter the kitchen.
+  </div>
+
+  <h3>How a Server Works — Step by Step</h3>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-num">1</div>
+      <div class="flow-body">
+        <strong>You type a URL in your browser</strong>
+        <span>e.g. <code>https://mynotes.com/api/notes</code></span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">2</div>
+      <div class="flow-body">
+        <strong>Browser sends an HTTP request</strong>
+        <span>A small message saying "Please give me the notes"</span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">3</div>
+      <div class="flow-body">
+        <strong>Server receives the request</strong>
+        <span>Your Python / Node.js / etc. code wakes up and runs</span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">4</div>
+      <div class="flow-body">
+        <strong>Server queries the database</strong>
+        <span>Fetches the right data (e.g. all notes for this user)</span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">5</div>
+      <div class="flow-body">
+        <strong>Server sends back a response</strong>
+        <span>Usually as JSON — structured text the frontend can read</span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">6</div>
+      <div class="flow-body">
+        <strong>Frontend displays the data</strong>
+        <span>JavaScript reads the JSON and builds the HTML to show it</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>Python Flask — Your First Backend</h3>
+  <p>Flask is a tiny Python framework for building backends. To run it: <code class="ic">pip install flask</code>, then <code class="ic">python app.py</code></p>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">Python</span><span class="code-label">server/app.py — a complete Flask backend</span></div>
+    <pre><span class="kw">from</span> flask <span class="kw">import</span> Flask, jsonify, request
+<span class="kw">from</span> flask_cors <span class="kw">import</span> CORS   <span class="cmt"># allows browser to call this server</span>
+
+app = <span class="fn">Flask</span>(__name__)
+<span class="fn">CORS</span>(app)
+
+<span class="cmt"># ── In-memory database (a list for now) ──</span>
+notes = [
+  { <span class="str">"id"</span>: <span class="num">1</span>, <span class="str">"text"</span>: <span class="str">"Buy groceries"</span> },
+  { <span class="str">"id"</span>: <span class="num">2</span>, <span class="str">"text"</span>: <span class="str">"Learn Flask"</span> },
+]
+next_id = <span class="num">3</span>
+
+
+<span class="cmt"># ── READ all notes — GET /api/notes ──</span>
+<span class="fn">@app.route</span>(<span class="str">"/api/notes"</span>, methods=[<span class="str">"GET"</span>])
+<span class="kw">def</span> <span class="fn">get_notes</span>():
+  <span class="kw">return</span> <span class="fn">jsonify</span>(notes)        <span class="cmt"># sends list as JSON</span>
+
+
+<span class="cmt"># ── CREATE a note — POST /api/notes ──</span>
+<span class="fn">@app.route</span>(<span class="str">"/api/notes"</span>, methods=[<span class="str">"POST"</span>])
+<span class="kw">def</span> <span class="fn">create_note</span>():
+  <span class="kw">global</span> next_id
+  data = request.<span class="fn">get_json</span>()    <span class="cmt"># read the data they sent</span>
+  new_note = { <span class="str">"id"</span>: next_id, <span class="str">"text"</span>: data[<span class="str">"text"</span>] }
+  next_id += <span class="num">1</span>
+  notes.<span class="fn">append</span>(new_note)
+  <span class="kw">return</span> <span class="fn">jsonify</span>(new_note), <span class="num">201</span>  <span class="cmt"># 201 = "Created"</span>
+
+
+<span class="cmt"># ── DELETE a note — DELETE /api/notes/1 ──</span>
+<span class="fn">@app.route</span>(<span class="str">"/api/notes/&lt;int:note_id&gt;"</span>, methods=[<span class="str">"DELETE"</span>])
+<span class="kw">def</span> <span class="fn">delete_note</span>(note_id):
+  <span class="kw">global</span> notes
+  notes = [n <span class="kw">for</span> n <span class="kw">in</span> notes <span class="kw">if</span> n[<span class="str">"id"</span>] != note_id]
+  <span class="kw">return</span> <span class="fn">jsonify</span>({ <span class="str">"message"</span>: <span class="str">"Deleted"</span> })
+
+
+<span class="cmt"># ── UPDATE a note — PUT /api/notes/1 ──</span>
+<span class="fn">@app.route</span>(<span class="str">"/api/notes/&lt;int:note_id&gt;"</span>, methods=[<span class="str">"PUT"</span>])
+<span class="kw">def</span> <span class="fn">update_note</span>(note_id):
+  data = request.<span class="fn">get_json</span>()
+  <span class="kw">for</span> note <span class="kw">in</span> notes:
+    <span class="kw">if</span> note[<span class="str">"id"</span>] == note_id:
+      note[<span class="str">"text"</span>] = data[<span class="str">"text"</span>]  <span class="cmt"># update the text</span>
+      <span class="kw">return</span> <span class="fn">jsonify</span>(note)
+  <span class="kw">return</span> <span class="fn">jsonify</span>({ <span class="str">"error"</span>: <span class="str">"Not found"</span> }), <span class="num">404</span>
+
+
+<span class="cmt"># ── Run the server ──</span>
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+  app.<span class="fn">run</span>(debug=<span class="kw">True</span>, port=<span class="num">5000</span>)  <span class="cmt"># starts at localhost:5000</span></pre>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 5 — CRUD
+══════════════════════════════════════════════ -->
+<section id="section-crud">
+  <div class="section-header">
+    <div class="section-num">05</div>
+    <h2>CRUD Operations</h2>
+    <span class="section-badge badge-core">Core</span>
+  </div>
+
+  <p>CRUD stands for <strong>Create, Read, Update, Delete</strong>. Every app you've ever used does these four things to data. Instagram posts, Spotify playlists, Gmail emails — all CRUD.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Letter</th><th>Operation</th><th>HTTP Method</th><th>Instagram Example</th><th>SQL Command</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="crud c-badge">C</span> Create</td>
+          <td>Add new data</td>
+          <td><span class="method post">POST</span></td>
+          <td>Post a photo</td>
+          <td><code>INSERT INTO</code></td>
+        </tr>
+        <tr>
+          <td><span class="crud r-badge">R</span> Read</td>
+          <td>View existing data</td>
+          <td><span class="method get">GET</span></td>
+          <td>Scroll your feed</td>
+          <td><code>SELECT</code></td>
+        </tr>
+        <tr>
+          <td><span class="crud u-badge">U</span> Update</td>
+          <td>Change existing data</td>
+          <td><span class="method put">PUT</span> / <span class="method patch">PATCH</span></td>
+          <td>Edit a caption</td>
+          <td><code>UPDATE</code></td>
+        </tr>
+        <tr>
+          <td><span class="crud d-badge">D</span> Delete</td>
+          <td>Remove data</td>
+          <td><span class="method delete">DELETE</span></td>
+          <td>Delete a post</td>
+          <td><code>DELETE</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>CRUD in JavaScript (Frontend calling the backend)</h3>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">JavaScript</span><span class="code-label">All 4 CRUD operations using fetch()</span></div>
+    <pre><span class="kw">const</span> BASE = <span class="str">"http://localhost:5000/api"</span>;
+
+<span class="cmt">// ─── CREATE — POST /api/notes ───────────────────</span>
+<span class="kw">async function</span> <span class="fn">createNote</span>(text) {
+  <span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`${BASE}/notes`</span>, {
+    method: <span class="str">"POST"</span>,
+    headers: { <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span> },
+    body: <span class="fn">JSON.stringify</span>({ text: text })  <span class="cmt">// convert JS → JSON</span>
+  });
+  <span class="kw">const</span> newNote = <span class="kw">await</span> response.<span class="fn">json</span>();     <span class="cmt">// parse response</span>
+  console.<span class="fn">log</span>(<span class="str">"Created:"</span>, newNote);
+  <span class="kw">return</span> newNote;
+}
+
+<span class="cmt">// ─── READ — GET /api/notes ──────────────────────</span>
+<span class="kw">async function</span> <span class="fn">loadNotes</span>() {
+  <span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`${BASE}/notes`</span>);
+  <span class="kw">const</span> notes = <span class="kw">await</span> response.<span class="fn">json</span>();
+  console.<span class="fn">log</span>(<span class="str">"All notes:"</span>, notes);  <span class="cmt">// [{id:1, text:"..."}, ...]</span>
+  <span class="kw">return</span> notes;
+}
+
+<span class="cmt">// ─── UPDATE — PUT /api/notes/1 ──────────────────</span>
+<span class="kw">async function</span> <span class="fn">updateNote</span>(id, newText) {
+  <span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`${BASE}/notes/${id}`</span>, {
+    method: <span class="str">"PUT"</span>,
+    headers: { <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span> },
+    body: <span class="fn">JSON.stringify</span>({ text: newText })
+  });
+  <span class="kw">const</span> updated = <span class="kw">await</span> response.<span class="fn">json</span>();
+  console.<span class="fn">log</span>(<span class="str">"Updated:"</span>, updated);
+  <span class="kw">return</span> updated;
+}
+
+<span class="cmt">// ─── DELETE — DELETE /api/notes/1 ───────────────</span>
+<span class="kw">async function</span> <span class="fn">deleteNote</span>(id) {
+  <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`${BASE}/notes/${id}`</span>, {
+    method: <span class="str">"DELETE"</span>
+  });
+  console.<span class="fn">log</span>(<span class="str">"Deleted note"</span>, id);
+}
+
+<span class="cmt">// ─── Usage ──────────────────────────────────────</span>
+<span class="kw">await</span> <span class="fn">createNote</span>(<span class="str">"Buy groceries"</span>);    <span class="cmt">// adds a note</span>
+<span class="kw">await</span> <span class="fn">loadNotes</span>();                     <span class="cmt">// gets all notes</span>
+<span class="kw">await</span> <span class="fn">updateNote</span>(<span class="num">1</span>, <span class="str">"Buy more milk"</span>); <span class="cmt">// updates note #1</span>
+<span class="kw">await</span> <span class="fn">deleteNote</span>(<span class="num">1</span>);                  <span class="cmt">// removes note #1</span></pre>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 6 — APIs
+══════════════════════════════════════════════ -->
+<section id="section-api">
+  <div class="section-header">
+    <div class="section-num">06</div>
+    <h2>APIs &amp; HTTP</h2>
+    <span class="section-badge badge-core">Core</span>
+  </div>
+
+  <p>An API (Application Programming Interface) is a set of rules for how programs talk to each other. On the web, we use <strong>REST APIs</strong> — a standard way to send and receive data over HTTP using URLs and JSON.</p>
+
+  <h3>HTTP Methods — The Verbs</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>What it means</th><th>When to use</th></tr></thead>
+      <tbody>
+        <tr><td><span class="method get">GET</span></td><td>Please give me some data</td><td>Loading a page, reading data</td></tr>
+        <tr><td><span class="method post">POST</span></td><td>Here's new data — save it</td><td>Creating something new</td></tr>
+        <tr><td><span class="method put">PUT</span></td><td>Replace this item entirely</td><td>Updating a record</td></tr>
+        <tr><td><span class="method patch">PATCH</span></td><td>Change just one field</td><td>Partial update</td></tr>
+        <tr><td><span class="method delete">DELETE</span></td><td>Remove this item</td><td>Deleting a record</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>HTTP Status Codes — What the Server Says Back</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Code</th><th>Meaning</th><th>When you'll see it</th></tr></thead>
+      <tbody>
+        <tr><td><code>200 OK</code></td><td>Everything worked</td><td>Successful GET, PUT, DELETE</td></tr>
+        <tr><td><code>201 Created</code></td><td>New item was made</td><td>Successful POST</td></tr>
+        <tr><td><code>400 Bad Request</code></td><td>You sent invalid data</td><td>Missing required field</td></tr>
+        <tr><td><code>401 Unauthorized</code></td><td>You're not logged in</td><td>Protected route, no token</td></tr>
+        <tr><td><code>403 Forbidden</code></td><td>Logged in but not allowed</td><td>Accessing someone else's data</td></tr>
+        <tr><td><code>404 Not Found</code></td><td>That item doesn't exist</td><td>GET /notes/999 (no such note)</td></tr>
+        <tr><td><code>500 Server Error</code></td><td>Something crashed on the server</td><td>Bug in your backend code</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>What JSON Looks Like</h3>
+  <p>JSON (JavaScript Object Notation) is the language frontend and backend use to talk to each other. It's just structured text.</p>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">JSON</span><span class="code-label">A typical API response</span></div>
+    <pre><span class="cmt">// GET /api/notes — Server response:</span>
+[
+  {
+    <span class="str">"id"</span>: <span class="num">1</span>,
+    <span class="str">"text"</span>: <span class="str">"Buy groceries"</span>,
+    <span class="str">"created_at"</span>: <span class="str">"2024-01-15T10:30:00Z"</span>,
+    <span class="str">"done"</span>: <span class="kw">false</span>
+  },
+  {
+    <span class="str">"id"</span>: <span class="num">2</span>,
+    <span class="str">"text"</span>: <span class="str">"Call mum"</span>,
+    <span class="str">"created_at"</span>: <span class="str">"2024-01-15T11:00:00Z"</span>,
+    <span class="str">"done"</span>: <span class="kw">true</span>
+  }
+]
+
+<span class="cmt">// POST /api/notes — What you SEND:</span>
+{
+  <span class="str">"text"</span>: <span class="str">"Learn APIs"</span>
+}
+
+<span class="cmt">// Server RESPONSE after creation:</span>
+{
+  <span class="str">"id"</span>: <span class="num">3</span>,
+  <span class="str">"text"</span>: <span class="str">"Learn APIs"</span>,
+  <span class="str">"created_at"</span>: <span class="str">"2024-01-15T12:00:00Z"</span>,
+  <span class="str">"done"</span>: <span class="kw">false</span>
+}</pre>
+  </div>
+
+  <h3>Your API Routes — A Design Template</h3>
+  <p>Here's the standard pattern for a REST API. Follow this convention and other developers will immediately understand your API.</p>
+
+  <div class="route-table">
+    <div class="route-table-header">
+      <span style="min-width:70px">Method</span>
+      <span style="min-width:180px">URL</span>
+      <span>What it does</span>
+    </div>
+    <div class="route-row">
+      <span><span class="method get">GET</span></span>
+      <span class="route-path">/api/notes</span>
+      <span class="route-desc">Returns all notes in the database</span>
+    </div>
+    <div class="route-row">
+      <span><span class="method get">GET</span></span>
+      <span class="route-path">/api/notes/5</span>
+      <span class="route-desc">Returns only note with id = 5</span>
+    </div>
+    <div class="route-row">
+      <span><span class="method post">POST</span></span>
+      <span class="route-path">/api/notes</span>
+      <span class="route-desc">Creates a new note (data in request body)</span>
+    </div>
+    <div class="route-row">
+      <span><span class="method put">PUT</span></span>
+      <span class="route-path">/api/notes/5</span>
+      <span class="route-desc">Replaces note 5 with new data</span>
+    </div>
+    <div class="route-row">
+      <span><span class="method patch">PATCH</span></span>
+      <span class="route-path">/api/notes/5</span>
+      <span class="route-desc">Updates only the fields you send</span>
+    </div>
+    <div class="route-row">
+      <span><span class="method delete">DELETE</span></span>
+      <span class="route-path">/api/notes/5</span>
+      <span class="route-desc">Permanently deletes note 5</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 7 — DATABASE
+══════════════════════════════════════════════ -->
+<section id="section-database">
+  <div class="section-header">
+    <div class="section-num">07</div>
+    <h2>Databases &amp; SQL</h2>
+    <span class="section-badge badge-database">Database</span>
+  </div>
+
+  <p>A database permanently stores your data. When you restart the server, the data is still there. Databases store data in <strong>tables</strong> — like a spreadsheet with rows and columns.</p>
+
+  <div class="callout callout-tip">
+    <strong>Real-world analogy:</strong> A database is like a filing cabinet. Each drawer is a table (e.g. "Notes", "Users"). Each file in the drawer is a row. Each piece of info on the file (name, date, etc.) is a column.
+  </div>
+
+  <h3>What a Table Looks Like</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>id</th><th>text</th><th>done</th><th>created_at</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Buy groceries</td><td>false</td><td>2024-01-15 10:30</td></tr>
+        <tr><td>2</td><td>Call mum</td><td>true</td><td>2024-01-15 11:00</td></tr>
+        <tr><td>3</td><td>Learn SQL</td><td>false</td><td>2024-01-15 12:00</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>SQL — The Language of Databases</h3>
+  <p>SQL (Structured Query Language) is how you talk to a database. Each CRUD operation has a SQL equivalent:</p>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">SQL</span><span class="code-label">The four CRUD commands in SQL</span></div>
+    <pre><span class="cmt">-- CREATE the table first (do this once)</span>
+<span class="kw">CREATE TABLE</span> notes (
+  id         <span class="fn">INTEGER</span> <span class="kw">PRIMARY KEY</span> <span class="fn">AUTOINCREMENT</span>,
+  text       <span class="fn">TEXT</span>    <span class="kw">NOT NULL</span>,
+  done       <span class="fn">BOOLEAN</span> <span class="kw">DEFAULT</span> <span class="num">FALSE</span>,
+  created_at <span class="fn">DATETIME</span> <span class="kw">DEFAULT</span> <span class="fn">CURRENT_TIMESTAMP</span>
+);
+
+<span class="cmt">-- CREATE — INSERT a new row</span>
+<span class="kw">INSERT INTO</span> notes (text)
+<span class="kw">VALUES</span> (<span class="str">'Buy groceries'</span>);
+
+<span class="cmt">-- READ — SELECT rows</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> notes;                      <span class="cmt">-- all notes</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> notes <span class="kw">WHERE</span> id = <span class="num">1</span>;         <span class="cmt">-- one note</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> notes <span class="kw">WHERE</span> done = <span class="kw">FALSE</span>;  <span class="cmt">-- incomplete</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> notes <span class="kw">ORDER BY</span> created_at <span class="kw">DESC</span> <span class="kw">LIMIT</span> <span class="num">10</span>;
+
+<span class="cmt">-- UPDATE — change an existing row</span>
+<span class="kw">UPDATE</span> notes
+<span class="kw">SET</span> text = <span class="str">'Buy more milk'</span>, done = <span class="kw">TRUE</span>
+<span class="kw">WHERE</span> id = <span class="num">1</span>;
+
+<span class="cmt">-- DELETE — remove a row</span>
+<span class="kw">DELETE FROM</span> notes <span class="kw">WHERE</span> id = <span class="num">1</span>;</pre>
+  </div>
+
+  <h3>Python + SQLite (Real Database)</h3>
+  <p>SQLite is a simple database that saves to a single file. Perfect for learning. No setup required — it's built into Python.</p>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">Python</span><span class="code-label">server/database.py — connecting Flask to SQLite</span></div>
+    <pre><span class="kw">import</span> sqlite3
+
+<span class="kw">def</span> <span class="fn">get_db</span>():
+  <span class="cmt">"""Opens a connection to notes.db file"""</span>
+  conn = sqlite3.<span class="fn">connect</span>(<span class="str">"notes.db"</span>)
+  conn.row_factory = sqlite3.Row  <span class="cmt"># return rows as dicts</span>
+  <span class="kw">return</span> conn
+
+<span class="kw">def</span> <span class="fn">init_db</span>():
+  <span class="cmt">"""Creates the notes table if it doesn't exist"""</span>
+  conn = <span class="fn">get_db</span>()
+  conn.<span class="fn">execute</span>(<span class="str">"""
+    CREATE TABLE IF NOT EXISTS notes (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      text       TEXT NOT NULL,
+      done       BOOLEAN DEFAULT FALSE,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  """</span>)
+  conn.<span class="fn">commit</span>()
+  conn.<span class="fn">close</span>()
+
+<span class="cmt"># ── CRUD functions ──────────────────────────────</span>
+
+<span class="kw">def</span> <span class="fn">get_all_notes</span>():
+  conn = <span class="fn">get_db</span>()
+  notes = conn.<span class="fn">execute</span>(<span class="str">"SELECT * FROM notes"</span>).<span class="fn">fetchall</span>()
+  conn.<span class="fn">close</span>()
+  <span class="kw">return</span> [<span class="fn">dict</span>(n) <span class="kw">for</span> n <span class="kw">in</span> notes]    <span class="cmt"># convert to plain dicts</span>
+
+<span class="kw">def</span> <span class="fn">create_note</span>(text):
+  conn = <span class="fn">get_db</span>()
+  cursor = conn.<span class="fn">execute</span>(
+    <span class="str">"INSERT INTO notes (text) VALUES (?)"</span>, (text,)
+  )
+  conn.<span class="fn">commit</span>()
+  note_id = cursor.lastrowid           <span class="cmt"># get auto-generated id</span>
+  conn.<span class="fn">close</span>()
+  <span class="kw">return</span> { <span class="str">"id"</span>: note_id, <span class="str">"text"</span>: text }
+
+<span class="kw">def</span> <span class="fn">delete_note</span>(note_id):
+  conn = <span class="fn">get_db</span>()
+  conn.<span class="fn">execute</span>(<span class="str">"DELETE FROM notes WHERE id = ?"</span>, (note_id,))
+  conn.<span class="fn">commit</span>()
+  conn.<span class="fn">close</span>()
+
+<span class="kw">def</span> <span class="fn">update_note</span>(note_id, text):
+  conn = <span class="fn">get_db</span>()
+  conn.<span class="fn">execute</span>(
+    <span class="str">"UPDATE notes SET text = ? WHERE id = ?"</span>, (text, note_id)
+  )
+  conn.<span class="fn">commit</span>()
+  conn.<span class="fn">close</span>()</pre>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 8 — FULL STACK PROJECT
+══════════════════════════════════════════════ -->
+<section id="section-fullstack">
+  <div class="section-header">
+    <div class="section-num">08</div>
+    <h2>Full-Stack Project</h2>
+    <span class="section-badge badge-advanced">Full Stack</span>
+  </div>
+
+  <p>This is everything from Sections 1–7 wired together into a real, complete Notes app. Copy all four files into a folder, run the backend, and open <code class="ic">index.html</code>.</p>
+
+  <h3>Project File Structure</h3>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">Folder</span><span class="code-label">notes-app/ — your project structure</span></div>
+    <pre>notes-app/
+├── frontend/
+│   ├── index.html      <span class="cmt">← The page (Section 1)</span>
+│   ├── style.css       <span class="cmt">← Styling     (Section 2)</span>
+│   └── app.js          <span class="cmt">← JS logic    (Section 3 + 5)</span>
+└── backend/
+    ├── app.py          <span class="cmt">← Flask server (Section 4)</span>
+    └── database.py     <span class="cmt">← SQLite DB    (Section 7)</span>
+
+<span class="cmt">How to run:
+  1. cd backend
+  2. pip install flask flask-cors
+  3. python app.py          ← starts on localhost:5000
+  4. Open frontend/index.html in browser</span></pre>
+  </div>
+
+  <h3>The Complete Backend (app.py + database.py connected)</h3>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">Python</span><span class="code-label">backend/app.py — final version with real database</span></div>
+    <pre><span class="kw">from</span> flask <span class="kw">import</span> Flask, jsonify, request
+<span class="kw">from</span> flask_cors <span class="kw">import</span> CORS
+<span class="kw">from</span> database <span class="kw">import</span> init_db, get_all_notes, create_note, delete_note, update_note
+
+app = <span class="fn">Flask</span>(__name__)
+<span class="fn">CORS</span>(app)
+<span class="fn">init_db</span>()  <span class="cmt"># create table if needed</span>
+
+
+<span class="fn">@app.route</span>(<span class="str">"/api/notes"</span>, methods=[<span class="str">"GET"</span>])
+<span class="kw">def</span> <span class="fn">get_notes</span>():
+  <span class="kw">return</span> <span class="fn">jsonify</span>(<span class="fn">get_all_notes</span>())
+
+
+<span class="fn">@app.route</span>(<span class="str">"/api/notes"</span>, methods=[<span class="str">"POST"</span>])
+<span class="kw">def</span> <span class="fn">add_note</span>():
+  data = request.<span class="fn">get_json</span>()
+  <span class="kw">if not</span> data <span class="kw">or</span> <span class="str">"text"</span> <span class="kw">not in</span> data:
+    <span class="kw">return</span> <span class="fn">jsonify</span>({<span class="str">"error"</span>: <span class="str">"text is required"</span>}), <span class="num">400</span>
+  note = <span class="fn">create_note</span>(data[<span class="str">"text"</span>])
+  <span class="kw">return</span> <span class="fn">jsonify</span>(note), <span class="num">201</span>
+
+
+<span class="fn">@app.route</span>(<span class="str">"/api/notes/&lt;int:note_id&gt;"</span>, methods=[<span class="str">"PUT"</span>])
+<span class="kw">def</span> <span class="fn">edit_note</span>(note_id):
+  data = request.<span class="fn">get_json</span>()
+  <span class="fn">update_note</span>(note_id, data[<span class="str">"text"</span>])
+  <span class="kw">return</span> <span class="fn">jsonify</span>({<span class="str">"message"</span>: <span class="str">"Updated"</span>})
+
+
+<span class="fn">@app.route</span>(<span class="str">"/api/notes/&lt;int:note_id&gt;"</span>, methods=[<span class="str">"DELETE"</span>])
+<span class="kw">def</span> <span class="fn">remove_note</span>(note_id):
+  <span class="fn">delete_note</span>(note_id)
+  <span class="kw">return</span> <span class="fn">jsonify</span>({<span class="str">"message"</span>: <span class="str">"Deleted"</span>})
+
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+  app.<span class="fn">run</span>(debug=<span class="kw">True</span>, port=<span class="num">5000</span>)</pre>
+  </div>
+
+  <h3>The Complete Frontend (app.js — connects to real backend)</h3>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">JavaScript</span><span class="code-label">frontend/app.js — full version calling the real API</span></div>
+    <pre><span class="kw">const</span> API = <span class="str">"http://localhost:5000/api"</span>;
+
+<span class="kw">const</span> noteInput = document.<span class="fn">getElementById</span>(<span class="str">"note-input"</span>);
+<span class="kw">const</span> addBtn    = document.<span class="fn">getElementById</span>(<span class="str">"add-btn"</span>);
+<span class="kw">const</span> notesList = document.<span class="fn">getElementById</span>(<span class="str">"notes-list"</span>);
+
+<span class="cmt">// ── READ: Load notes from server on page load ──</span>
+<span class="kw">async function</span> <span class="fn">loadNotes</span>() {
+  <span class="kw">const</span> res   = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`${API}/notes`</span>);
+  <span class="kw">const</span> notes = <span class="kw">await</span> res.<span class="fn">json</span>();
+  <span class="fn">renderNotes</span>(notes);
+}
+
+<span class="cmt">// ── CREATE: Send new note to server ──</span>
+<span class="kw">async function</span> <span class="fn">addNote</span>() {
+  <span class="kw">const</span> text = noteInput.value.<span class="fn">trim</span>();
+  <span class="kw">if</span> (!text) <span class="kw">return</span>;
+
+  <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`${API}/notes`</span>, {
+    method: <span class="str">"POST"</span>,
+    headers: { <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span> },
+    body: <span class="fn">JSON.stringify</span>({ text })
+  });
+
+  noteInput.value = <span class="str">""</span>;
+  <span class="fn">loadNotes</span>();  <span class="cmt">// refresh the list</span>
+}
+
+<span class="cmt">// ── DELETE: Remove from server ──</span>
+<span class="kw">async function</span> <span class="fn">deleteNote</span>(id) {
+  <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`${API}/notes/${id}`</span>, { method: <span class="str">"DELETE"</span> });
+  <span class="fn">loadNotes</span>();
+}
+
+<span class="cmt">// ── UPDATE: Edit on server ──</span>
+<span class="kw">async function</span> <span class="fn">editNote</span>(id, currentText) {
+  <span class="kw">const</span> newText = <span class="fn">prompt</span>(<span class="str">"Edit note:"</span>, currentText);
+  <span class="kw">if</span> (!newText) <span class="kw">return</span>;
+
+  <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`${API}/notes/${id}`</span>, {
+    method: <span class="str">"PUT"</span>,
+    headers: { <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span> },
+    body: <span class="fn">JSON.stringify</span>({ text: newText })
+  });
+
+  <span class="fn">loadNotes</span>();
+}
+
+<span class="cmt">// ── Render notes to the page ──</span>
+<span class="kw">function</span> <span class="fn">renderNotes</span>(notes) {
+  <span class="kw">if</span> (notes.length === <span class="num">0</span>) {
+    notesList.innerHTML = <span class="str">"&lt;p&gt;No notes yet!&lt;/p&gt;"</span>;
+    <span class="kw">return</span>;
+  }
+
+  notesList.innerHTML = notes.<span class="fn">map</span>(note => <span class="str">`
+    &lt;li class="note-item"&gt;
+      &lt;span&gt;${note.text}&lt;/span&gt;
+      &lt;div&gt;
+        &lt;button onclick="editNote(${note.id}, '${note.text}')"&gt;Edit&lt;/button&gt;
+        &lt;button class="delete-btn" onclick="deleteNote(${note.id})"&gt;×&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/li&gt;
+  `</span>).<span class="fn">join</span>(<span class="str">""</span>);
+}
+
+<span class="cmt">// ── Event Listeners ──</span>
+addBtn.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, addNote);
+noteInput.<span class="fn">addEventListener</span>(<span class="str">"keypress"</span>, e => {
+  <span class="kw">if</span> (e.key === <span class="str">"Enter"</span>) <span class="fn">addNote</span>();
+});
+
+<span class="cmt">// Load notes immediately when page opens</span>
+<span class="fn">loadNotes</span>();</pre>
+  </div>
+
+  <div class="callout callout-note">
+    <strong>What you just built:</strong> A full-stack web app. The frontend (HTML/CSS/JS) talks to the backend (Flask) via a REST API, which reads and writes to a real SQLite database. This is the same pattern used by production apps — just at a smaller scale.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 9 — CHEAT SHEET
+══════════════════════════════════════════════ -->
+<section id="section-cheatsheet">
+  <div class="section-header">
+    <div class="section-num">09</div>
+    <h2>Quick Reference Cheat Sheet</h2>
+    <span class="section-badge badge-beginner">Reference</span>
+  </div>
+
+  <p>Bookmark this section. When you forget a syntax, come here first.</p>
+
+  <div class="cheat-grid">
+
+    <div class="cheat-card">
+      <div class="cheat-card-header">HTML essentials</div>
+      <pre><span class="tag">&lt;h1&gt;</span>Heading<span class="tag">&lt;/h1&gt;</span>
+<span class="tag">&lt;p&gt;</span>Paragraph<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"/page"</span><span class="tag">&gt;</span>Link<span class="tag">&lt;/a&gt;</span>
+<span class="tag">&lt;img</span> <span class="attr">src</span>=<span class="val">"img.jpg"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;button&gt;</span>Click me<span class="tag">&lt;/button&gt;</span>
+<span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"text"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"box"</span><span class="tag">&gt;</span>...<span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;ul&gt;&lt;li&gt;</span>Item<span class="tag">&lt;/li&gt;&lt;/ul&gt;</span></pre>
+    </div>
+
+    <div class="cheat-card">
+      <div class="cheat-card-header">CSS essentials</div>
+      <pre><span class="sel">h1</span>     { <span class="prop">color</span>: <span class="str">red</span>; }
+<span class="sel">.class</span> { <span class="prop">font-size</span>: <span class="num">16px</span>; }
+<span class="sel">#id</span>    { <span class="prop">background</span>: <span class="str">#fff</span>; }
+<span class="cmt">/* Layout */</span>
+<span class="prop">display</span>: <span class="str">flex</span>;
+<span class="prop">justify-content</span>: <span class="str">center</span>;
+<span class="prop">align-items</span>: <span class="str">center</span>;
+<span class="prop">gap</span>: <span class="num">16px</span>;
+<span class="cmt">/* Box model */</span>
+<span class="prop">padding</span>: <span class="num">10px 20px</span>;
+<span class="prop">margin</span>: <span class="num">8px</span>;
+<span class="prop">border-radius</span>: <span class="num">8px</span>;</pre>
+    </div>
+
+    <div class="cheat-card">
+      <div class="cheat-card-header">JavaScript DOM</div>
+      <pre><span class="cmt">// Find elements</span>
+document.<span class="fn">getElementById</span>(<span class="str">"id"</span>)
+document.<span class="fn">querySelector</span>(<span class="str">".class"</span>)
+<span class="cmt">// Read/write values</span>
+element.value       <span class="cmt">// input text</span>
+element.textContent <span class="cmt">// text content</span>
+element.innerHTML   <span class="cmt">// HTML content</span>
+<span class="cmt">// Add/remove elements</span>
+element.<span class="fn">appendChild</span>(child)
+element.<span class="fn">remove</span>()
+<span class="cmt">// Events</span>
+el.<span class="fn">addEventListener</span>(<span class="str">"click"</span>, fn)</pre>
+    </div>
+
+    <div class="cheat-card">
+      <div class="cheat-card-header">fetch() API calls</div>
+      <pre><span class="cmt">// GET</span>
+<span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/notes"</span>);
+<span class="kw">const</span> data = <span class="kw">await</span> res.<span class="fn">json</span>();
+
+<span class="cmt">// POST</span>
+<span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"/api/notes"</span>, {
+  method: <span class="str">"POST"</span>,
+  headers: {
+    <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span>
+  },
+  body: <span class="fn">JSON.stringify</span>({ text })
+});
+
+<span class="cmt">// DELETE</span>
+<span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api/notes/${id}`</span>,
+  { method: <span class="str">"DELETE"</span> });</pre>
+    </div>
+
+    <div class="cheat-card">
+      <div class="cheat-card-header">Python Flask routes</div>
+      <pre><span class="fn">@app.route</span>(<span class="str">"/api/items"</span>,
+  methods=[<span class="str">"GET"</span>])
+<span class="kw">def</span> <span class="fn">get_items</span>():
+  <span class="kw">return</span> <span class="fn">jsonify</span>(items)
+
+<span class="fn">@app.route</span>(<span class="str">"/api/items"</span>,
+  methods=[<span class="str">"POST"</span>])
+<span class="kw">def</span> <span class="fn">create_item</span>():
+  data = request.<span class="fn">get_json</span>()
+  <span class="kw">return</span> <span class="fn">jsonify</span>(data), <span class="num">201</span>
+
+<span class="fn">@app.route</span>(<span class="str">"/api/items/&lt;int:id&gt;"</span>,
+  methods=[<span class="str">"DELETE"</span>])
+<span class="kw">def</span> <span class="fn">delete_item</span>(id):
+  <span class="kw">return</span> <span class="fn">jsonify</span>({<span class="str">"ok"</span>: <span class="kw">True</span>})</pre>
+    </div>
+
+    <div class="cheat-card">
+      <div class="cheat-card-header">SQL commands</div>
+      <pre><span class="cmt">-- Read</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> notes;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> notes <span class="kw">WHERE</span> id=<span class="num">1</span>;
+
+<span class="cmt">-- Create</span>
+<span class="kw">INSERT INTO</span> notes (text)
+<span class="kw">VALUES</span> (<span class="str">'New note'</span>);
+
+<span class="cmt">-- Update</span>
+<span class="kw">UPDATE</span> notes <span class="kw">SET</span> text=<span class="str">'New'</span>
+<span class="kw">WHERE</span> id=<span class="num">1</span>;
+
+<span class="cmt">-- Delete</span>
+<span class="kw">DELETE FROM</span> notes
+<span class="kw">WHERE</span> id=<span class="num">1</span>;</pre>
+    </div>
+
+    <div class="cheat-card">
+      <div class="cheat-card-header">HTTP status codes</div>
+      <pre><span class="num">200</span> OK           <span class="cmt">— worked fine</span>
+<span class="num">201</span> Created       <span class="cmt">— POST success</span>
+<span class="num">400</span> Bad Request   <span class="cmt">— bad data sent</span>
+<span class="num">401</span> Unauthorized  <span class="cmt">— not logged in</span>
+<span class="num">403</span> Forbidden     <span class="cmt">— not allowed</span>
+<span class="num">404</span> Not Found     <span class="cmt">— doesn't exist</span>
+<span class="num">500</span> Server Error  <span class="cmt">— backend bug</span></pre>
+    </div>
+
+    <div class="cheat-card">
+      <div class="cheat-card-header">CRUD ↔ HTTP ↔ SQL</div>
+      <pre><span class="cmt">CREATE  → POST   → INSERT INTO</span>
+<span class="cmt">READ    → GET    → SELECT</span>
+<span class="cmt">UPDATE  → PUT    → UPDATE</span>
+<span class="cmt">DELETE  → DELETE → DELETE FROM</span>
+
+<span class="cmt">URL patterns:</span>
+GET    /api/notes       <span class="cmt">→ all</span>
+GET    /api/notes/5     <span class="cmt">→ one</span>
+POST   /api/notes       <span class="cmt">→ create</span>
+PUT    /api/notes/5     <span class="cmt">→ update</span>
+DELETE /api/notes/5     <span class="cmt">→ delete</span></pre>
+    </div>
+
+  </div>
+
+  <h3>Learning Roadmap</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Week</th><th>Focus</th><th>Goal</th></tr></thead>
+      <tbody>
+        <tr><td>Week 1–2</td><td>HTML + CSS</td><td>Build a static page. Make it look decent.</td></tr>
+        <tr><td>Week 3–4</td><td>JavaScript basics</td><td>Make buttons work, show/hide things, use arrays.</td></tr>
+        <tr><td>Week 5–6</td><td>JavaScript + DOM</td><td>Build the frontend-only notes app from Section 3.</td></tr>
+        <tr><td>Week 7–8</td><td>Python Flask</td><td>Build a simple API. Test it with browser or Postman.</td></tr>
+        <tr><td>Week 9–10</td><td>SQLite + SQL</td><td>Connect database to your Flask backend.</td></tr>
+        <tr><td>Week 11–12</td><td>Connect it all</td><td>Build the full-stack notes app from Section 8.</td></tr>
+        <tr><td>Week 13+</td><td>Expand</td><td>Add login, user accounts, deploy it online.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout callout-tip">
+    <strong>The most important rule:</strong> Build something every week — even if it's broken. Reading about code doesn't teach you to code. The notes app in this guide is your Week 12 target. Start with Week 1 today.
+  </div>
+</section>
+
+<!-- ─────────────────── FOOTER ─────────────────── -->
+<footer>
+  <span>WebDev Study Guide — HTML · CSS · JS · Flask · SQL</span>
+  <span>Read top to bottom, build as you go</span>
+</footer>
+
+</body>
+</html>
